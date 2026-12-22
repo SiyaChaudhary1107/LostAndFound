@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { AlertCircle, CheckCircle2, ShieldCheck, Upload, X } from 'lucide-react';
 import { apiRequest } from '../api';
 import { CATEGORIES, LOCATIONS, todayISO } from '../constants';
 import { compressImage } from '../utils/imageCompress';
@@ -10,6 +11,7 @@ export default function PostItemPage() {
   const initialType = searchParams.get('type') === 'found' ? 'found' : 'lost';
   const navigate = useNavigate();
   const { refreshUnreadCount } = useAuth();
+  const fileInputRef = useRef(null);
 
   const [form, setForm] = useState({
     type: initialType,
@@ -35,9 +37,7 @@ export default function PostItemPage() {
     const file = e.target.files?.[0];
     setError('');
     if (!file) {
-      setPhoto('');
-      setThumbnail('');
-      setPhotoInfo('');
+      clearPhoto();
       return;
     }
 
@@ -46,16 +46,20 @@ export default function PostItemPage() {
       const result = await compressImage(file);
       setPhoto(result.photo);
       setThumbnail(result.thumbnail);
-      setPhotoInfo(`Photo compressed to ${result.sizeKB} KB`);
+      setPhotoInfo(`Compressed to ${result.sizeKB} KB`);
     } catch (err) {
       setError(err.message);
-      setPhoto('');
-      setThumbnail('');
-      setPhotoInfo('');
-      e.target.value = '';
+      clearPhoto();
     } finally {
       setCompressing(false);
     }
+  }
+
+  function clearPhoto() {
+    setPhoto('');
+    setThumbnail('');
+    setPhotoInfo('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
   async function handleSubmit(e) {
@@ -77,40 +81,58 @@ export default function PostItemPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      <div className="bg-white border border-gray-300 rounded p-6">
-        <h1 className="text-xl font-bold text-navy mb-1">Post an Item</h1>
-        <p className="text-sm text-gray-600 mb-5">
-          Fill in clear details so the right person can find it.
-        </p>
+    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
+      <div className="card border-t-4 border-t-navy p-6 sm:p-8">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-navy tracking-tight">Post an Item</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Share clear details so the owner or finder can recognize it quickly.
+          </p>
+        </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-campusRed text-sm p-3 rounded mb-4">
-            {error}
+          <div className="alert-error mb-5">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Lost / Found segmented selector */}
           <div>
-            <label className="block text-sm font-medium text-gray-800 mb-1">Type *</label>
-            <div className="flex gap-3">
-              <label className="flex items-center gap-2 border border-gray-300 rounded px-3 py-2 text-sm cursor-pointer">
+            <span className="label-text">What are you reporting? *</span>
+            <div className="grid grid-cols-2 gap-3">
+              <label
+                className={`flex items-center justify-center gap-2 border rounded-lg px-4 py-2.5 text-sm font-medium cursor-pointer transition-colors ${
+                  form.type === 'lost'
+                    ? 'border-campusRed bg-red-50 text-campusRed'
+                    : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+              >
                 <input
                   type="radio"
                   name="type"
                   value="lost"
                   checked={form.type === 'lost'}
                   onChange={updateField}
+                  className="sr-only"
                 />
                 I lost something
               </label>
-              <label className="flex items-center gap-2 border border-gray-300 rounded px-3 py-2 text-sm cursor-pointer">
+              <label
+                className={`flex items-center justify-center gap-2 border rounded-lg px-4 py-2.5 text-sm font-medium cursor-pointer transition-colors ${
+                  form.type === 'found'
+                    ? 'border-green-700 bg-green-50 text-green-800'
+                    : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+              >
                 <input
                   type="radio"
                   name="type"
                   value="found"
                   checked={form.type === 'found'}
                   onChange={updateField}
+                  className="sr-only"
                 />
                 I found something
               </label>
@@ -118,8 +140,11 @@ export default function PostItemPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-800 mb-1">Title *</label>
+            <label className="label-text" htmlFor="post-title">
+              Title *
+            </label>
             <input
+              id="post-title"
               name="title"
               type="text"
               required
@@ -132,34 +157,67 @@ export default function PostItemPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-sm font-medium text-gray-800 mb-1">Category *</label>
-              <select name="category" value={form.category} onChange={updateField} className="input-field">
+              <label className="label-text" htmlFor="post-category">
+                Category *
+              </label>
+              <select
+                id="post-category"
+                name="category"
+                value={form.category}
+                onChange={updateField}
+                className="input-field"
+              >
                 {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-800 mb-1">Location *</label>
-              <select name="location" value={form.location} onChange={updateField} className="input-field">
+              <label className="label-text" htmlFor="post-location">
+                Location *
+              </label>
+              <select
+                id="post-location"
+                name="location"
+                value={form.location}
+                onChange={updateField}
+                className="input-field"
+              >
                 {LOCATIONS.map((loc) => (
-                  <option key={loc} value={loc}>{loc}</option>
+                  <option key={loc} value={loc}>
+                    {loc}
+                  </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-800 mb-1">Date *</label>
-              <input name="date" type="date" required value={form.date} onChange={updateField} className="input-field" />
+              <label className="label-text" htmlFor="post-date">
+                Date *
+              </label>
+              <input
+                id="post-date"
+                name="date"
+                type="date"
+                required
+                value={form.date}
+                onChange={updateField}
+                className="input-field"
+              />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-800 mb-1">Description *</label>
+            <label className="label-text" htmlFor="post-description">
+              Description *
+            </label>
             <textarea
+              id="post-description"
               name="description"
               required
               rows={4}
@@ -168,17 +226,21 @@ export default function PostItemPage() {
               value={form.description}
               onChange={updateField}
               className="input-field"
-              placeholder="Describe color, brand, or where exactly it was lost/found."
+              placeholder="Describe color, brand, or where it was lost/found. Avoid sharing sensitive numbers."
             />
           </div>
 
           {form.type === 'found' && (
-            <div className="bg-gray-50 border border-gray-300 rounded p-4">
-              <label className="block text-sm font-medium text-navy mb-1">Verification Question *</label>
-              <p className="text-xs text-gray-600 mb-2">
-                Ask something only the real owner knows. Their answer stays private.
+            <div className="bg-blue-50/70 border border-blue-200 rounded-lg p-4 space-y-2">
+              <label className="flex items-center gap-1.5 text-sm font-semibold text-navy" htmlFor="post-vq">
+                <ShieldCheck className="w-4 h-4" />
+                Verification Question *
+              </label>
+              <p className="text-xs text-gray-600">
+                Ask something only the real owner knows. Their answer stays private and is shown only to you and the admin.
               </p>
               <input
+                id="post-vq"
                 name="verificationQuestion"
                 type="text"
                 required
@@ -192,32 +254,71 @@ export default function PostItemPage() {
             </div>
           )}
 
+          {/* Styled photo upload box */}
           <div>
-            <label className="block text-sm font-medium text-gray-800 mb-1">
+            <label className="label-text">
               Photo (optional, auto-compressed under 500 KB)
             </label>
             <input
+              ref={fileInputRef}
+              id="post-photo"
               type="file"
               accept="image/*"
               onChange={handlePhotoChange}
-              className="block w-full text-sm text-gray-700 file:mr-3 file:py-1.5 file:px-3 file:border file:border-gray-300 file:rounded file:bg-gray-50 file:text-sm file:font-medium hover:file:bg-gray-100"
+              className="hidden"
             />
-            {compressing && <p className="text-xs text-gray-600 mt-1">Compressing image...</p>}
-            {photoInfo && <p className="text-xs text-green-700 mt-1">{photoInfo}</p>}
-            {thumbnail && (
-              <div className="mt-2">
-                <img src={thumbnail} alt="Preview" className="h-32 border border-gray-300 rounded object-cover" />
+
+            {!thumbnail ? (
+              <label
+                htmlFor="post-photo"
+                className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer bg-gray-50 hover:border-navy hover:bg-white transition-colors"
+              >
+                <Upload className="w-6 h-6 text-gray-400" />
+                <div className="text-sm font-medium text-gray-700">
+                  {compressing ? 'Compressing photo...' : 'Click to upload a photo'}
+                </div>
+                <div className="text-xs text-gray-400">JPG, PNG, or WebP</div>
+              </label>
+            ) : (
+              <div className="flex items-center gap-4 border border-gray-200 rounded-lg p-3 bg-gray-50">
+                <img
+                  src={thumbnail}
+                  alt="Preview"
+                  className="w-24 h-20 object-cover rounded-md border border-gray-200 bg-white"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-green-800">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{photoInfo}</span>
+                  </div>
+                  <div className="flex gap-3 mt-2">
+                    <label
+                      htmlFor="post-photo"
+                      className="text-xs font-medium text-navy hover:underline cursor-pointer"
+                    >
+                      Change photo
+                    </label>
+                    <button
+                      type="button"
+                      onClick={clearPhoto}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-campusRed hover:underline"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      Remove
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </div>
 
-          <div className="flex gap-3 pt-2">
+          <div className="flex flex-wrap gap-3 pt-2 border-t border-gray-100">
             <button
               type="submit"
               disabled={submitting || compressing}
-              className={form.type === 'lost' ? 'btn-red' : 'btn-navy'}
+              className="btn-navy sm:px-6"
             >
-              {submitting ? 'Posting...' : 'Submit Post'}
+              {submitting ? 'Submitting...' : 'Submit Post'}
             </button>
             <button type="button" onClick={() => navigate(-1)} className="btn-outline">
               Cancel

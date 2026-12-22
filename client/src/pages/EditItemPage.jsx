@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { AlertCircle, CheckCircle2, ShieldCheck, Upload, X } from 'lucide-react';
 import { apiRequest } from '../api';
 import { CATEGORIES, LOCATIONS } from '../constants';
 import { compressImage } from '../utils/imageCompress';
@@ -9,6 +10,7 @@ export default function EditItemPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const fileInputRef = useRef(null);
 
   const [form, setForm] = useState(null);
   const [newPhoto, setNewPhoto] = useState('');
@@ -74,7 +76,7 @@ export default function EditItemPage() {
       setPhotoInfo(`New photo compressed to ${result.sizeKB} KB`);
     } catch (err) {
       setError(err.message);
-      e.target.value = '';
+      if (fileInputRef.current) fileInputRef.current.value = '';
     } finally {
       setCompressing(false);
     }
@@ -111,70 +113,223 @@ export default function EditItemPage() {
     }
   }
 
-  if (loading) return <div className="max-w-2xl mx-auto px-4 py-8 text-sm text-gray-600">Loading...</div>;
-  if (!form) {
+  if (loading) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-red-50 border border-red-200 text-campusRed text-sm p-4 rounded">{error || 'Item not found.'}</div>
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
+        <div className="card p-8 space-y-4 animate-pulse">
+          <div className="h-6 bg-gray-200 rounded w-1/3" />
+          <div className="h-10 bg-gray-200 rounded" />
+          <div className="h-10 bg-gray-200 rounded" />
+          <div className="h-24 bg-gray-200 rounded" />
+        </div>
       </div>
     );
   }
 
+  if (!form) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
+        <div className="alert-error">
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          <span>{error || 'Item not found.'}</span>
+        </div>
+      </div>
+    );
+  }
+
+  const activePreview = newThumbnail || (!removePhoto ? form.existingThumbnail : '');
+
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      <div className="bg-white border border-gray-300 rounded p-6">
-        <h1 className="text-xl font-bold text-navy mb-4">Edit {form.type === 'lost' ? 'Lost' : 'Found'} Item</h1>
-        {error && <div className="bg-red-50 border border-red-200 text-campusRed text-sm p-3 rounded mb-4">{error}</div>}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-800 mb-1">Title *</label>
-            <input name="title" type="text" required minLength={3} maxLength={100} value={form.title} onChange={updateField} className="input-field" />
+    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
+      <div className="card border-t-4 border-t-navy p-6 sm:p-8">
+        <h1 className="text-2xl font-bold text-navy tracking-tight mb-6">
+          Edit {form.type === 'lost' ? 'Lost' : 'Found'} Item
+        </h1>
+
+        {error && (
+          <div className="alert-error mb-5">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{error}</span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="label-text" htmlFor="edit-title">
+              Title *
+            </label>
+            <input
+              id="edit-title"
+              name="title"
+              type="text"
+              required
+              minLength={3}
+              maxLength={100}
+              value={form.title}
+              onChange={updateField}
+              className="input-field"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-sm font-medium text-gray-800 mb-1">Category *</label>
-              <select name="category" value={form.category} onChange={updateField} className="input-field">
-                {CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
+              <label className="label-text" htmlFor="edit-cat">
+                Category *
+              </label>
+              <select
+                id="edit-cat"
+                name="category"
+                value={form.category}
+                onChange={updateField}
+                className="input-field"
+              >
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-800 mb-1">Location *</label>
-              <select name="location" value={form.location} onChange={updateField} className="input-field">
-                {LOCATIONS.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
+              <label className="label-text" htmlFor="edit-loc">
+                Location *
+              </label>
+              <select
+                id="edit-loc"
+                name="location"
+                value={form.location}
+                onChange={updateField}
+                className="input-field"
+              >
+                {LOCATIONS.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-800 mb-1">Date *</label>
-              <input name="date" type="date" required value={form.date} onChange={updateField} className="input-field" />
+              <label className="label-text" htmlFor="edit-date">
+                Date *
+              </label>
+              <input
+                id="edit-date"
+                name="date"
+                type="date"
+                required
+                value={form.date}
+                onChange={updateField}
+                className="input-field"
+              />
             </div>
           </div>
+
           <div>
-            <label className="block text-sm font-medium text-gray-800 mb-1">Description *</label>
-            <textarea name="description" required rows={4} minLength={5} maxLength={1000} value={form.description} onChange={updateField} className="input-field" />
+            <label className="label-text" htmlFor="edit-desc">
+              Description *
+            </label>
+            <textarea
+              id="edit-desc"
+              name="description"
+              required
+              rows={4}
+              minLength={5}
+              maxLength={1000}
+              value={form.description}
+              onChange={updateField}
+              className="input-field"
+            />
           </div>
+
           {form.type === 'found' && (
-            <div>
-              <label className="block text-sm font-medium text-gray-800 mb-1">Verification Question *</label>
-              <input name="verificationQuestion" type="text" required minLength={5} maxLength={250} value={form.verificationQuestion} onChange={updateField} className="input-field" />
+            <div className="bg-blue-50/70 border border-blue-200 rounded-lg p-4 space-y-2">
+              <label className="flex items-center gap-1.5 text-sm font-semibold text-navy" htmlFor="edit-vq">
+                <ShieldCheck className="w-4 h-4" />
+                Verification Question *
+              </label>
+              <input
+                id="edit-vq"
+                name="verificationQuestion"
+                type="text"
+                required
+                minLength={5}
+                maxLength={250}
+                value={form.verificationQuestion}
+                onChange={updateField}
+                className="input-field"
+              />
             </div>
           )}
+
           <div>
-            <label className="block text-sm font-medium text-gray-800 mb-1">Replace Photo (optional)</label>
-            <input type="file" accept="image/*" onChange={handlePhotoChange} className="block w-full text-sm text-gray-700" />
-            {compressing && <p className="text-xs text-gray-600 mt-1">Compressing image...</p>}
-            {photoInfo && <p className="text-xs text-green-700 mt-1">{photoInfo}</p>}
-            {(newThumbnail || (!removePhoto && form.existingThumbnail)) && (
-              <div className="mt-2 flex items-start gap-3">
-                <img src={newThumbnail || form.existingThumbnail} alt="Preview" className="h-28 border border-gray-300 rounded object-cover" />
-                {!newThumbnail && form.hasPhoto && (
-                  <button type="button" onClick={() => setRemovePhoto(true)} className="btn-outline text-xs">Remove Photo</button>
-                )}
+            <label className="label-text">Photo (optional)</label>
+            <input
+              ref={fileInputRef}
+              id="edit-photo"
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoChange}
+              className="hidden"
+            />
+
+            {!activePreview ? (
+              <label
+                htmlFor="edit-photo"
+                className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer bg-gray-50 hover:border-navy hover:bg-white transition-colors"
+              >
+                <Upload className="w-6 h-6 text-gray-400" />
+                <div className="text-sm font-medium text-gray-700">
+                  {compressing ? 'Compressing photo...' : 'Click to upload a photo'}
+                </div>
+              </label>
+            ) : (
+              <div className="flex items-center gap-4 border border-gray-200 rounded-lg p-3 bg-gray-50">
+                <img
+                  src={activePreview}
+                  alt="Preview"
+                  className="w-24 h-20 object-cover rounded-md border border-gray-200 bg-white"
+                />
+                <div className="flex-1 min-w-0">
+                  {photoInfo && (
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-green-800 mb-1">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>{photoInfo}</span>
+                    </div>
+                  )}
+                  <div className="flex gap-3">
+                    <label
+                      htmlFor="edit-photo"
+                      className="text-xs font-medium text-navy hover:underline cursor-pointer"
+                    >
+                      Replace photo
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewPhoto('');
+                        setNewThumbnail('');
+                        setPhotoInfo('');
+                        setRemovePhoto(true);
+                        if (fileInputRef.current) fileInputRef.current.value = '';
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-campusRed hover:underline"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      Remove
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </div>
-          <div className="flex gap-3 pt-2">
-            <button type="submit" disabled={submitting || compressing} className="btn-navy">{submitting ? 'Saving...' : 'Save Changes'}</button>
-            <button type="button" onClick={() => navigate(`/items/${id}`)} className="btn-outline">Cancel</button>
+
+          <div className="flex flex-wrap gap-3 pt-2 border-t border-gray-100">
+            <button type="submit" disabled={submitting || compressing} className="btn-navy sm:px-6">
+              {submitting ? 'Saving...' : 'Save Changes'}
+            </button>
+            <button type="button" onClick={() => navigate(`/items/${id}`)} className="btn-outline">
+              Cancel
+            </button>
           </div>
         </form>
       </div>

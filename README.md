@@ -1,41 +1,59 @@
-# ABES Lost & Found Portal
+# ClaimReady — ABES Lost & Found Portal
 
-A full-stack Lost & Found Portal for ABES Engineering College built as an FSD mini project (CSE DS A) by **Siya Chaudhary**.
+A full-stack campus Lost & Found web application built for **ABES Engineering College** as an FSD mini project (CSE DS A) by **Siya Chaudhary**.
 
-## Tech Stack
-- **Frontend:** React (Vite), Tailwind CSS, React Router
-- **Backend:** Node.js, Express.js, REST APIs
+### Live Demo
+
+- **Website:** https://lost-and-found-five-coral.vercel.app
+- **Code:** https://github.com/SiyaChaudhary1107/LostAndFound
+
+---
+
+## Project Overview
+
+ClaimReady helps students and staff report lost or found items on campus, search listings by category/location/date, verify ownership through private finder questions, and coordinate safe handovers.
+
+## Key Features
+
+1. **User Authentication & Profile:** Register, login, logout, and update roll number/phone using `bcryptjs` password hashing, JWT (`7d`), and rate-limited auth endpoints.
+2. **Lost & Found Posting:** Create, edit, and delete posts with title, category, campus location, date, description, and an optional photo compressed in the browser under `500 KB` (with a lightweight thumbnail for fast browsing).
+3. **Search & Filters:** Keyword search plus filters for Lost/Found type, category, location, and exact date with pagination. List queries exclude full-size photos (`.select('-photo')`) until an item is opened.
+4. **Private Verification Claims:** Finders set a verification question on found items. Claimants submit private answers visible only to the finder and admin; contact details are shared only after approval.
+5. **In-App Notifications:** Automatic alerts for claim updates (submitted, approved, rejected, handed over) and possible item matches (same category and location).
+6. **Admin Dashboard:** View unclaimed items, remove posts, review claims, and block/unblock or delete user accounts.
+
+## Technologies Used
+
+- **Frontend:** React 18 (Vite), Tailwind CSS, React Router, `lucide-react`, Inter font
+- **Backend:** Node.js, Express.js, REST APIs, `express-rate-limit`
 - **Database:** MongoDB Atlas with Mongoose
-- **Auth & Security:** bcryptjs, JWT, express-rate-limit, server-side validation & ownership checks
-- **Hosting:** Vercel (separate frontend and backend projects)
+- **Security:** `bcryptjs`, JSON Web Tokens (`jsonwebtoken`), CORS allowlist, server-side ownership & role checks
+- **Hosting:** Vercel (`client/vercel.json` for SPA routing, `server/vercel.json` + `server/api/index.js` for serverless Express)
 
 ## Folder Structure
+
 - `client/` — React + Vite frontend
-- `server/` — Express + Mongoose API (runs locally via `index.js` and on Vercel via `api/index.js`)
+- `server/` — Express + Mongoose REST API
 
-## Modules
-1. **User:** Register, login, logout, profile update (bcrypt + JWT).
-2. **Item:** Add, edit, delete lost/found posts with title, category, location, date, description, and one optional photo compressed in the browser under 500 KB and stored in MongoDB.
-3. **Search:** Keyword search and filters (category, location, date, lost/found). List queries exclude full photos (`.select('-photo')`) and only show small thumbnails; full photos load on the item detail page.
-4. **Claim:** Finder sets a verification question, claimant submits a private answer, and finder or admin approves/rejects and marks the item handed over. Answers are never shown publicly.
-5. **Notifications:** In-app notifications for claim updates and possible matches (same category and location, opposite type). No email.
-6. **Admin:** View unclaimed items, remove posts, manage users (block/unblock/delete), and review claims.
+## Local Setup & Running
 
-## Local Setup
-1. **Backend (`server/`):**
-   ```bash
-   cd server
-   cp .env.example .env
-   # Update MONGODB_URI, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
-   npm install
-   npm run seed   # Creates the admin account
-   npm run dev
-   ```
-2. **Frontend (`client/`):**
-   ```bash
-   cd client
-   cp .env.example .env
-   npm install
-   npm run dev
-   ```
-Open `http://localhost:5173`.
+### 1. Backend (`server/`)
+```bash
+cd server
+cp .env.example .env
+# Update MONGODB_URI, JWT_SECRET, CLIENT_URL, ADMIN_EMAIL, ADMIN_PASSWORD in .env
+npm install
+npm run seed   # Creates the admin account
+npm run dev    # Starts API on http://localhost:5001
+```
+
+### 2. Frontend (`client/`)
+```bash
+cd client
+cp .env.example .env
+# Ensure VITE_API_URL=http://localhost:5001
+npm install
+npm run dev    # Starts app on http://localhost:5173
+```
+
+Open **http://localhost:5173** in your browser.

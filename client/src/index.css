@@ -2,26 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  background-color: #f4f5f7;
-  color: #1f2937;
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  body {
+    @apply font-sans bg-[#F3F4F6] text-gray-900 antialiased;
+  }
 }
 
-/* Simple reusable form and button styles */
-.input-field {
-  @apply w-full border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 rounded focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy transition-colors;
-}
+@layer components {
+  .card {
+    @apply bg-white border border-gray-200 rounded-lg shadow-sm;
+  }
 
-.btn-navy {
-  @apply inline-flex items-center justify-center bg-navy text-white px-4 py-2 text-sm font-medium rounded shadow-sm hover:bg-navy-dark transition-colors disabled:opacity-60;
-}
+  .label-text {
+    @apply block text-sm font-medium text-gray-800 mb-1.5;
+  }
 
-.btn-red {
-  @apply inline-flex items-center justify-center bg-campusRed text-white px-4 py-2 text-sm font-medium rounded shadow-sm hover:bg-campusRed-dark transition-colors disabled:opacity-60;
-}
+  .input-field {
+    @apply w-full border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 rounded-lg placeholder:text-gray-400 focus:outline-none focus:border-navy focus:ring-2 focus:ring-navy/15 transition-colors;
+  }
 
-.btn-outline {
-  @apply inline-flex items-center justify-center border border-gray-300 bg-white text-gray-800 px-4 py-2 text-sm font-medium rounded hover:bg-gray-50 hover:border-gray-400 transition-colors disabled:opacity-60;
+  .btn-navy {
+    @apply inline-flex items-center justify-center gap-2 bg-navy text-white px-4 py-2.5 text-sm font-medium rounded-lg shadow-sm hover:bg-navy-dark transition-colors disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-red {
+    @apply inline-flex items-center justify-center gap-2 bg-campusRed text-white px-4 py-2.5 text-sm font-medium rounded-lg shadow-sm hover:bg-campusRed-dark transition-colors disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-red-outline {
+    @apply inline-flex items-center justify-center gap-1.5 border border-red-300 bg-white text-campusRed px-3 py-1.5 text-xs font-medium rounded-lg hover:bg-red-50 hover:border-campusRed transition-colors disabled:opacity-60;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 border border-gray-300 bg-white text-gray-800 px-4 py-2.5 text-sm font-medium rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors disabled:opacity-60;
+  }
+
+  .alert-error {
+    @apply flex items-start gap-2.5 bg-red-50 border border-red-200 text-campusRed text-sm px-4 py-3 rounded-lg;
+  }
+
+  .alert-success {
+    @apply flex items-start gap-2.5 bg-green-50 border border-green-200 text-green-800 text-sm px-4 py-3 rounded-lg;
+  }
 }

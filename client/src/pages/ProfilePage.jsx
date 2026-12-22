@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AlertCircle, CheckCircle2, Inbox, Plus } from 'lucide-react';
 import { apiRequest } from '../api';
-import { formatDate, statusLabel } from '../constants';
+import { formatDate } from '../constants';
 import { useAuth } from '../context/AuthContext';
+import { StatusBadge, TypeBadge } from '../components/StatusBadge';
 
 export default function ProfilePage() {
   const { user, setUser } = useAuth();
@@ -47,7 +49,7 @@ export default function ProfilePage() {
         body: JSON.stringify(form),
       });
       setUser(data.user);
-      setMessage('Profile updated.');
+      setMessage('Profile updated successfully.');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -56,144 +58,234 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-      <div className="bg-white border border-gray-300 rounded p-6">
-        <h1 className="text-xl font-bold text-navy mb-1">My Profile</h1>
-        <p className="text-xs text-gray-600 mb-4">
-          Email: {user?.email} | Role: {user?.role}
-        </p>
-
-        {error && <div className="bg-red-50 border border-red-200 text-campusRed text-sm p-3 rounded mb-3">{error}</div>}
-        {message && <div className="bg-green-50 border border-green-300 text-green-800 text-sm p-3 rounded mb-3">{message}</div>}
-
-        <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      {/* Profile Details Card */}
+      <section className="card border-t-4 border-t-navy p-6 sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-6 pb-4 border-b border-gray-100">
           <div>
-            <label className="block text-sm font-medium text-gray-800 mb-1">Full Name</label>
+            <h1 className="text-2xl font-bold text-navy tracking-tight">My Profile</h1>
+            <p className="text-sm text-gray-500 mt-0.5">{user?.email}</p>
+          </div>
+          <span className="inline-flex items-center px-3 py-1 text-xs font-semibold uppercase tracking-wide rounded-md bg-blue-50 text-navy border border-blue-200">
+            {user?.role}
+          </span>
+        </div>
+
+        {error && (
+          <div className="alert-error mb-4">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+        {message && (
+          <div className="alert-success mb-4">
+            <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{message}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="label-text" htmlFor="prof-name">
+              Full Name
+            </label>
             <input
+              id="prof-name"
               type="text"
               required
               minLength={2}
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
               className="input-field"
+              placeholder="Your full name"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-800 mb-1">Roll Number</label>
+            <label className="label-text" htmlFor="prof-roll">
+              Roll Number
+            </label>
             <input
+              id="prof-roll"
               type="text"
               value={form.rollNumber}
               onChange={(e) => setForm((p) => ({ ...p, rollNumber: e.target.value }))}
               className="input-field"
+              placeholder="e.g. 2300321540001"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-800 mb-1">Phone</label>
+            <label className="label-text" htmlFor="prof-phone">
+              Phone
+            </label>
             <input
+              id="prof-phone"
               type="text"
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
               className="input-field"
+              placeholder="e.g. 9876543210"
             />
           </div>
-          <div className="sm:col-span-3">
+          <div className="sm:col-span-3 pt-1">
             <button type="submit" disabled={saving} className="btn-navy">
               {saving ? 'Saving...' : 'Save Profile'}
             </button>
           </div>
         </form>
-      </div>
+      </section>
 
       {/* My Posted Items */}
-      <div className="bg-white border border-gray-300 rounded p-6">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-bold text-navy">My Posted Items ({myItems.length})</h2>
-          <Link to="/post" className="btn-outline text-xs py-1">Post New Item</Link>
+      <section className="card p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-gray-100">
+          <div>
+            <h2 className="text-lg font-bold text-navy">
+              My Posted Items ({myItems.length})
+            </h2>
+            <p className="text-xs text-gray-500">Items you reported as lost or found</p>
+          </div>
+          <Link to="/post" className="btn-navy py-2 text-xs">
+            <Plus className="w-4 h-4" />
+            Post New Item
+          </Link>
         </div>
 
         {loading ? (
-          <p className="text-sm text-gray-600">Loading...</p>
-        ) : myItems.length === 0 ? (
-          <p className="text-sm text-gray-600">You have not posted any items yet.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-300 text-left">
-                  <th className="p-2">Title</th>
-                  <th className="p-2">Type</th>
-                  <th className="p-2">Location</th>
-                  <th className="p-2">Date</th>
-                  <th className="p-2">Status</th>
-                  <th className="p-2">Claims</th>
-                </tr>
-              </thead>
-              <tbody>
-                {myItems.map((item) => (
-                  <tr key={item._id} className="border-b border-gray-200">
-                    <td className="p-2">
-                      <Link to={`/items/${item._id}`} className="text-navy font-medium hover:underline">
-                        {item.title}
-                      </Link>
-                    </td>
-                    <td className="p-2 uppercase text-xs font-semibold">{item.type}</td>
-                    <td className="p-2">{item.location}</td>
-                    <td className="p-2 whitespace-nowrap">{formatDate(item.date)}</td>
-                    <td className="p-2">{statusLabel(item.status)}</td>
-                    <td className="p-2">
-                      {item.pendingClaims > 0 ? (
-                        <Link to={`/items/${item._id}`} className="text-campusRed font-semibold hover:underline">
-                          {item.pendingClaims} pending
-                        </Link>
-                      ) : (
-                        <span className="text-gray-500">0</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="space-y-2.5 animate-pulse">
+            {[1, 2].map((i) => (
+              <div key={i} className="h-12 bg-gray-100 rounded-lg" />
+            ))}
           </div>
+        ) : myItems.length === 0 ? (
+          <div className="text-center py-8">
+            <Inbox className="w-8 h-8 text-gray-400 mx-auto mb-2 stroke-[1.5]" />
+            <p className="text-sm text-gray-500">You have not posted any items yet.</p>
+          </div>
+        ) : (
+          <>
+            {/* Mobile cards */}
+            <div className="md:hidden space-y-3">
+              {myItems.map((item) => (
+                <div key={item._id} className="border border-gray-200 rounded-lg p-3.5 bg-gray-50/70 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link to={`/items/${item._id}`} className="text-sm font-semibold text-navy hover:underline">
+                      {item.title}
+                    </Link>
+                    <TypeBadge type={item.type} />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
+                    <span>{item.location} &bull; {formatDate(item.date)}</span>
+                    <StatusBadge status={item.status} />
+                  </div>
+                  {item.pendingClaims > 0 && (
+                    <Link to={`/items/${item._id}`} className="inline-block text-xs font-semibold text-campusRed hover:underline">
+                      {item.pendingClaims} pending claim(s) to review &rarr;
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="bg-gray-50 border-y border-gray-200 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <th className="py-3 px-3">Title</th>
+                    <th className="py-3 px-3">Type</th>
+                    <th className="py-3 px-3">Location</th>
+                    <th className="py-3 px-3">Date</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-3">Claims</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {myItems.map((item) => (
+                    <tr key={item._id} className="hover:bg-gray-50/80 transition-colors">
+                      <td className="py-3 px-3 font-medium">
+                        <Link to={`/items/${item._id}`} className="text-navy hover:underline">
+                          {item.title}
+                        </Link>
+                      </td>
+                      <td className="py-3 px-3">
+                        <TypeBadge type={item.type} />
+                      </td>
+                      <td className="py-3 px-3 text-gray-700">{item.location}</td>
+                      <td className="py-3 px-3 whitespace-nowrap text-gray-600">
+                        {formatDate(item.date)}
+                      </td>
+                      <td className="py-3 px-3">
+                        <StatusBadge status={item.status} />
+                      </td>
+                      <td className="py-3 px-3">
+                        {item.pendingClaims > 0 ? (
+                          <Link
+                            to={`/items/${item._id}`}
+                            className="text-xs font-semibold text-campusRed hover:underline"
+                          >
+                            {item.pendingClaims} pending
+                          </Link>
+                        ) : (
+                          <span className="text-gray-400 text-xs">0</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
-      </div>
+      </section>
 
       {/* My Claims */}
-      <div className="bg-white border border-gray-300 rounded p-6">
-        <h2 className="text-lg font-bold text-navy mb-3">My Claims ({myClaims.length})</h2>
+      <section className="card p-6 sm:p-8">
+        <div className="mb-5 pb-3 border-b border-gray-100">
+          <h2 className="text-lg font-bold text-navy">My Claims ({myClaims.length})</h2>
+          <p className="text-xs text-gray-500">Claims you submitted on found items</p>
+        </div>
+
         {loading ? (
-          <p className="text-sm text-gray-600">Loading...</p>
+          <div className="space-y-2.5 animate-pulse">
+            {[1, 2].map((i) => (
+              <div key={i} className="h-16 bg-gray-100 rounded-lg" />
+            ))}
+          </div>
         ) : myClaims.length === 0 ? (
-          <p className="text-sm text-gray-600">You have not submitted any claims yet.</p>
+          <div className="text-center py-8">
+            <Inbox className="w-8 h-8 text-gray-400 mx-auto mb-2 stroke-[1.5]" />
+            <p className="text-sm text-gray-500">You have not submitted any claims yet.</p>
+          </div>
         ) : (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {myClaims.map((claim) => (
-              <div key={claim._id} className="border border-gray-300 rounded p-4 text-sm bg-gray-50">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div
+                key={claim._id}
+                className="border border-gray-200 rounded-lg p-4 text-sm bg-gray-50/70 space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
                   <Link
                     to={claim.item ? `/items/${claim.item._id}` : '/items'}
                     className="font-semibold text-navy hover:underline"
                   >
                     {claim.item?.title || 'Deleted Item'}
                   </Link>
-                  <span className="text-xs font-semibold uppercase px-2 py-0.5 border border-gray-300 bg-white rounded">
-                    {claim.status.replace('_', ' ')}
-                  </span>
+                  <StatusBadge status={claim.status} />
                 </div>
-                <div className="text-xs text-gray-600 mb-1">
-                  Your answer: {claim.answer}
+                <div className="text-xs text-gray-600">
+                  <span className="font-medium text-gray-700">Your answer:</span> {claim.answer}
                 </div>
                 {['approved', 'handed_over'].includes(claim.status) && claim.item?.postedBy && (
-                  <div className="mt-2 p-2 bg-green-50 border border-green-300 rounded text-xs text-green-900">
-                    <strong>Finder contact for handover:</strong> {claim.item.postedBy.name} |{' '}
-                    {claim.item.postedBy.email}
-                    {claim.item.postedBy.phone ? ` | ${claim.item.postedBy.phone}` : ''}
+                  <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-xs text-green-900">
+                    <div className="font-semibold mb-0.5">Finder contact for handover:</div>
+                    {claim.item.postedBy.name} &bull; {claim.item.postedBy.email}
+                    {claim.item.postedBy.phone ? ` • ${claim.item.postedBy.phone}` : ''}
                   </div>
                 )}
               </div>
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
