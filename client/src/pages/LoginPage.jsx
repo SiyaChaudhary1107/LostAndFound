@@ -5,7 +5,7 @@ import { apiRequest } from '../api';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
-  const { loginSuccess } = useAuth();
+  const { loginSuccess, startDemo } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from || '/';
@@ -101,7 +101,35 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-sm text-gray-600 mt-6 pt-4 border-t border-gray-100 text-center">
+        <div className="mt-6 pt-5 border-t border-gray-100 space-y-3">
+          <div className="text-xs font-medium text-gray-500 text-center">
+            For presentation without backend setup
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                startDemo('student');
+                navigate('/', { replace: true });
+              }}
+              className="btn-outline py-2 text-xs"
+            >
+              Student Demo
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                startDemo('admin');
+                navigate('/admin', { replace: true });
+              }}
+              className="btn-outline py-2 text-xs"
+            >
+              Admin Demo
+            </button>
+          </div>
+        </div>
+
+        <p className="text-sm text-gray-600 mt-5 pt-4 border-t border-gray-100 text-center">
           New to the portal?{' '}
           <Link to="/register" className="text-navy font-semibold hover:underline">
             Create an account

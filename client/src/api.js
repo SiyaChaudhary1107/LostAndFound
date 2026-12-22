@@ -1,3 +1,5 @@
+import { handleDemoRequest, isDemoMode } from './utils/demoStore';
+
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5001').replace(
   /\/+$/,
   ''
@@ -15,8 +17,13 @@ export function setToken(token) {
   }
 }
 
-// Small wrapper around fetch that attaches the JWT header and parses JSON errors
+// Small wrapper around fetch that attaches the JWT header and parses JSON errors.
+// When Demo Mode is active, serves isolated in-memory sample data without touching the database.
 export async function apiRequest(path, options = {}) {
+  if (isDemoMode()) {
+    return handleDemoRequest(path, options);
+  }
+
   const token = getToken();
   const headers = {
     'Content-Type': 'application/json',

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Inbox, Search } from 'lucide-react';
 import { apiRequest } from '../api';
+import { useAuth } from '../context/AuthContext';
 import ItemCard from '../components/ItemCard';
 import { ItemGridSkeleton } from '../components/SkeletonCard';
 
@@ -19,6 +20,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const navigate = useNavigate();
+  const { startDemo, demoActive } = useAuth();
 
   useEffect(() => {
     async function loadRecent() {
@@ -122,9 +124,23 @@ export default function HomePage() {
         {loading && <ItemGridSkeleton count={4} />}
 
         {error && (
-          <div className="alert-error">
-            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-            <span>{error}</span>
+          <div className="alert-error flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+              <span>{error}</span>
+            </div>
+            {!demoActive && (
+              <button
+                type="button"
+                onClick={() => {
+                  startDemo('admin');
+                  window.location.reload();
+                }}
+                className="btn-navy py-1.5 px-3 text-xs shrink-0"
+              >
+                Open Demo Mode
+              </button>
+            )}
           </div>
         )}
 

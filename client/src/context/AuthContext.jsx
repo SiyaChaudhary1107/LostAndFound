@@ -1,5 +1,11 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { apiRequest, getToken, setToken } from '../api';
+import {
+  disableDemoMode,
+  enableDemoMode,
+  getDemoUser,
+  isDemoMode,
+} from '../utils/demoStore';
 
 const AuthContext = createContext(null);
 
@@ -7,9 +13,10 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [demoActive, setDemoActive] = useState(isDemoMode());
 
   const refreshUnreadCount = useCallback(async () => {
-    if (!getToken()) {
+    if (!getToken() && !isDemoMode()) {
       setUnreadCount(0);
       return;
     }
@@ -21,9 +28,16 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  // Load current user on first visit if a token is saved
   useEffect(() => {
     async function loadUser() {
+      if (isDemoMode()) {
+        setUser(getDemoUser());
+        setDemoActive(true);
+        await refreshUnreadCount();
+        setLoading(false);
+        return;
+      }
+
       if (!getToken()) {
         setLoading(false);
         return;
@@ -43,12 +57,32 @@ export function AuthProvider({ children }) {
   }, [refreshUnreadCount]);
 
   function loginSuccess(token, userData) {
+    disableDemoMode();
+    setDemoActive(false);
     setToken(token);
     setUser(userData);
     refreshUnreadCount();
   }
 
+  function startDemo(role = 'admin') {
+    enableDemoMode(role);
+    setDemoActive(true);
+    setUser(getDemoUser());
+    refreshUnreadCount();
+  }
+
+  function exitDemo() {
+    disableDemoMode();
+    setDemoActive(false);
+    setUser(null);
+    setUnreadCount(0);
+  }
+
   async function logout() {
+    if (isDemoMode()) {
+      exitDemo();
+      return;
+    }
     try {
       await apiRequest('/api/auth/logout', { method: 'POST' });
     } catch {
@@ -70,6 +104,9 @@ export function AuthProvider({ children }) {
         refreshUnreadCount,
         loginSuccess,
         logout,
+        demoActive,
+        startDemo,
+        exitDemo,
       }}
     >
       {children}

@@ -7,6 +7,8 @@ A full-stack campus Lost & Found web application built for **ABES Engineering Co
 - **Website:** https://lost-and-found-five-coral.vercel.app
 - **Code:** https://github.com/SiyaChaudhary1107/LostAndFound
 
+> **Presentation / Demo Mode:** On `/login` (or if the backend is offline on the home page), click **Student Demo** or **Admin Demo** to explore preloaded sample items, claims, notifications, and the admin activity timeline without touching the real database.
+
 ---
 
 ## Project Overview
