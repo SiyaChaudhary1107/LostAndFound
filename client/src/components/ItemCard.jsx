@@ -8,10 +8,10 @@ export default function ItemCard({ item }) {
   return (
     <Link
       to={`/items/${item._id}`}
-      className="block bg-white border border-gray-300 rounded overflow-hidden hover:border-navy transition-colors"
+      className="group flex flex-col bg-white border border-gray-200 rounded-md overflow-hidden shadow-sm hover:shadow hover:border-navy transition-all"
     >
       {/* Thumbnail only on list cards (full photo loads on item details page) */}
-      <div className="h-40 bg-gray-100 border-b border-gray-200 flex items-center justify-center overflow-hidden">
+      <div className="relative h-44 bg-gray-100 border-b border-gray-200 flex items-center justify-center overflow-hidden">
         {item.thumbnail ? (
           <img
             src={item.thumbnail}
@@ -21,24 +21,25 @@ export default function ItemCard({ item }) {
           />
         ) : (
           <span className="text-xs text-gray-500">
-            {item.hasPhoto ? 'Photo available on details page' : 'No photo attached'}
+            {item.hasPhoto ? 'Open to view photo' : 'No photo attached'}
           </span>
         )}
+        <span
+          className={`absolute top-2.5 left-2.5 text-[11px] font-bold px-2 py-0.5 rounded uppercase tracking-wide ${
+            isLost ? 'bg-campusRed text-white' : 'bg-navy text-white'
+          }`}
+        >
+          {isLost ? 'Lost' : 'Found'}
+        </span>
       </div>
 
-      <div className="p-3.5">
-        <div className="flex items-center justify-between gap-2 mb-2">
+      <div className="p-4 flex flex-col flex-1">
+        <div className="flex items-start justify-between gap-2 mb-2">
+          <h3 className="font-semibold text-gray-900 text-sm leading-snug line-clamp-2 group-hover:text-navy">
+            {item.title}
+          </h3>
           <span
-            className={`text-xs font-semibold px-2 py-0.5 rounded uppercase ${
-              isLost
-                ? 'bg-campusRed text-white'
-                : 'bg-navy text-white'
-            }`}
-          >
-            {isLost ? 'Lost' : 'Found'}
-          </span>
-          <span
-            className={`text-xs font-medium px-2 py-0.5 rounded border ${
+            className={`shrink-0 text-[11px] font-medium px-2 py-0.5 rounded border ${
               item.status === 'handed_over'
                 ? 'border-green-700 text-green-800 bg-green-50'
                 : item.status === 'claimed'
@@ -50,14 +51,19 @@ export default function ItemCard({ item }) {
           </span>
         </div>
 
-        <h3 className="font-semibold text-gray-900 text-sm line-clamp-1 mb-1">
-          {item.title}
-        </h3>
-
-        <div className="text-xs text-gray-600 space-y-0.5">
-          <div>Category: {item.category}</div>
-          <div>Location: {item.location}</div>
-          <div>Date: {formatDate(item.date)}</div>
+        <div className="text-xs text-gray-600 space-y-1 mt-auto pt-2 border-t border-gray-100">
+          <div className="flex justify-between gap-2">
+            <span className="text-gray-500">Category</span>
+            <span className="font-medium text-gray-800">{item.category}</span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-gray-500">Location</span>
+            <span className="font-medium text-gray-800">{item.location}</span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-gray-500">Date</span>
+            <span className="font-medium text-gray-800">{formatDate(item.date)}</span>
+          </div>
         </div>
       </div>
     </Link>

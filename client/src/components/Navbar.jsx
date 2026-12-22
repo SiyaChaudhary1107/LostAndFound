@@ -14,18 +14,22 @@ export default function Navbar() {
   }
 
   const linkClass = ({ isActive }) =>
-    `block px-2 py-1.5 text-sm rounded ${
-      isActive ? 'underline font-semibold text-white' : 'text-gray-100 hover:text-white hover:underline'
+    `block px-2.5 py-1.5 text-sm rounded transition-colors ${
+      isActive
+        ? 'font-semibold text-white bg-navy-dark underline underline-offset-4'
+        : 'text-gray-100 hover:text-white hover:bg-white/10'
     }`;
 
   return (
-    <header className="bg-navy text-white border-b-4 border-campusRed">
-      <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+    <header className="bg-navy text-white border-b-[3px] border-campusRed shadow-sm">
+      <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
         <Link to="/" className="leading-tight" onClick={() => setMenuOpen(false)}>
           <div className="text-base sm:text-lg font-bold tracking-tight">
             ABES Lost &amp; Found
           </div>
-          <div className="text-xs text-gray-200">ABES Engineering College</div>
+          <div className="text-[11px] uppercase tracking-wider text-gray-200">
+            ABES Engineering College
+          </div>
         </Link>
 
         {/* Mobile menu button */}

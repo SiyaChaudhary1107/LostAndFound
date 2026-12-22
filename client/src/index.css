@@ -6,21 +6,22 @@ body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   background-color: #f4f5f7;
   color: #1f2937;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Simple reusable form and button styles */
 .input-field {
-  @apply w-full border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 rounded focus:outline-none focus:border-navy;
+  @apply w-full border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 rounded focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy transition-colors;
 }
 
 .btn-navy {
-  @apply inline-flex items-center justify-center bg-navy text-white px-4 py-2 text-sm font-medium rounded hover:bg-navy-dark disabled:opacity-60;
+  @apply inline-flex items-center justify-center bg-navy text-white px-4 py-2 text-sm font-medium rounded shadow-sm hover:bg-navy-dark transition-colors disabled:opacity-60;
 }
 
 .btn-red {
-  @apply inline-flex items-center justify-center bg-campusRed text-white px-4 py-2 text-sm font-medium rounded hover:bg-campusRed-dark disabled:opacity-60;
+  @apply inline-flex items-center justify-center bg-campusRed text-white px-4 py-2 text-sm font-medium rounded shadow-sm hover:bg-campusRed-dark transition-colors disabled:opacity-60;
 }
 
 .btn-outline {
-  @apply inline-flex items-center justify-center border border-gray-300 bg-white text-gray-800 px-4 py-2 text-sm font-medium rounded hover:bg-gray-50 disabled:opacity-60;
+  @apply inline-flex items-center justify-center border border-gray-300 bg-white text-gray-800 px-4 py-2 text-sm font-medium rounded hover:bg-gray-50 hover:border-gray-400 transition-colors disabled:opacity-60;
 }

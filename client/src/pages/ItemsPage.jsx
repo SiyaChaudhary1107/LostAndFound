@@ -82,7 +82,7 @@ export default function ItemsPage() {
       {/* Search & Filter form */}
       <form
         onSubmit={applyFilters}
-        className="bg-white border border-gray-300 rounded p-4 mb-6"
+        className="bg-white border border-gray-200 border-t-4 border-t-navy rounded-md shadow-sm p-4 mb-6"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <input
@@ -169,7 +169,7 @@ export default function ItemsPage() {
 
       {!loading && !error && items.length > 0 && (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {items.map((item) => (
               <ItemCard key={item._id} item={item} />
             ))}
