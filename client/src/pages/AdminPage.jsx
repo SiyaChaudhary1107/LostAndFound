@@ -11,12 +11,9 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../api';
 import { formatDate } from '../constants';
-import { DEMO_TIMELINE } from '../data/demoData';
-import { useAuth } from '../context/AuthContext';
 import { StatusBadge, TypeBadge } from '../components/StatusBadge';
 
 export default function AdminPage() {
-  const { demoActive } = useAuth();
   const [tab, setTab] = useState('unclaimed');
   const [stats, setStats] = useState(null);
   const [items, setItems] = useState([]);
@@ -468,19 +465,34 @@ export default function AdminPage() {
         </div>
       )}
 
-      {demoActive && (
+      {/* Recent Activity Timeline derived from real database items & claims */}
+      {!loading && (items.length > 0 || claims.length > 0) && (
         <div className="card p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
-            <h2 className="text-base font-bold text-navy">Recent Activity Timeline</h2>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
-              DEMO DATA
-            </span>
+            <h2 className="text-base font-bold text-navy">Recent Activity</h2>
+            <span className="text-xs text-gray-500">Latest posts &amp; claims</span>
           </div>
           <div className="space-y-3">
-            {DEMO_TIMELINE.map((entry) => (
-              <div key={entry.id} className="flex items-start justify-between gap-4 text-sm border-l-2 border-navy pl-3.5 py-0.5">
+            {[
+              ...items.slice(0, 3).map((i) => ({
+                id: `item-${i._id}`,
+                action: `${i.type === 'lost' ? 'Lost' : 'Found'} Item Reported`,
+                detail: `${i.title} (${i.location}) by ${i.postedBy?.name || 'Student'}`,
+                time: formatDate(i.date),
+              })),
+              ...claims.slice(0, 2).map((c) => ({
+                id: `claim-${c._id}`,
+                action: `Claim ${c.status.replace('_', ' ')}`,
+                detail: `${c.item?.title || 'Item'} — ${c.claimant?.name || 'Student'}`,
+                time: new Date(c.createdAt).toLocaleDateString('en-IN'),
+              })),
+            ].map((entry) => (
+              <div
+                key={entry.id}
+                className="flex items-start justify-between gap-4 text-sm border-l-2 border-navy pl-3.5 py-0.5"
+              >
                 <div>
-                  <div className="font-semibold text-gray-900">{entry.action}</div>
+                  <div className="font-semibold text-gray-900 capitalize">{entry.action}</div>
                   <div className="text-xs text-gray-600">{entry.detail}</div>
                 </div>
                 <span className="text-xs text-gray-400 whitespace-nowrap">{entry.time}</span>
